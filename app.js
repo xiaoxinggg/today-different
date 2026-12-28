@@ -67,12 +67,13 @@ function today(){
  const desc=d.rest?'不安排什么，也很好。|明天再来看看新点子吧。':d.done?(entry?.note||entry?.title||'明天再见。'):x?.desc||'当前没有合适的小事，可以放宽推荐条件。'
  const f=d.filter,filterOn=f.easy||f.place||f.pair||f.time!==5
  const fav=state.bookmarks.includes(d.current)
- const cover=d.rest?'tea':entry?.art||x?.art||'window'
+ const cover=d.rest?'tea':entry?recordArt(entry):x?.art||'window'
+ const illustrated=findIdea(entry?.idea||(!d.rest&&!d.done?d.current:''))
  const detail=x&&!x.wish?[[ 'Clock3',x.min===1?'1 分钟内':x.min+' 分钟'],['MapPin',x.place==='*'?'随时随地':placeNames[f.place]||placeNames[x.place[0]]],[x.pair?'MessagesSquare':'UserRound',x.pair?'一起互动':'一个人']]:[]
  return `<div class="dateRow"><div class="date">${ic('CalendarDays',22)}${pretty(d.key)}<span>星期${'日一二三四五六'[dateOf(d.key).getDay()]}</span></div>
  ${off?btn('archive','我的回忆','link','BookOpen'):btn('filter',filterOn?'已筛选':'调整推荐','link'+(filterOn?' accent':''),'SlidersHorizontal')}</div>
- <section class="hero" style="--art:url('${mediaPath(cover)}')">
- <div class="scene"></div>
+ <section class="hero ${isScene(cover)?'panorama':''}" style="--art:url('${mediaPath(cover)}')">
+ ${illustrated?artButton(illustrated,'scene'):'<div class="scene"></div>'}
  ${x&&!off&&!x.wish?round('bookmark',fav?'取消收藏':'收藏这件小事','Heart',x.id,'favorite '+(fav?'liked':'')):''}
  <div class="copy"><div class="tag">${ic('Sparkles',18)}${tag}</div>
  <h1 class="${name.length>8?'longTitle':''}">${e(name)}</h1>
@@ -135,7 +136,31 @@ function bookmark(key){
  state.bookmarks=found?b.filter(k=>k!==key):[key,...b]
  update(found?'已取消收藏':'已收进「回忆 · 收藏」')
 }
+function artButton(idea,kind){
+ const style=kind==='scene'?'':' style="--art:url(\''+mediaPath(idea.art)+'\')"'
+ return btn('inspectArt','','illustrated '+kind,'',idea.id,'aria-label="查看完整插画 · '+e(idea.title)+'" title="查看完整插画"'+style)
+}
+function inspectArt(key){
+ const x=findIdea(key)
+ if(!x)return
+ const frame=document.createElement('dialog')
+ frame.className='artFrame'
+ frame.setAttribute('aria-label',x.title)
+ frame.innerHTML=`<div class="fullArt ${isScene(x.art)?'':'original'}"><img src="${mediaPath(x.art)}" alt="${e(x.title)}"></div>
+ <div class="artText"><small>${e(x.cat)} · 今日小事</small><h2>${e(x.title)}</h2><p>${e(x.desc.replace('|',''))}</p></div>`
+ const close=document.createElement('button')
+ close.className='round'
+ close.innerHTML=ic('X')
+ close.setAttribute('aria-label','关闭插画')
+ close.onclick=()=>frame.close()
+ frame.append(close)
+ frame.addEventListener('click',ev=>{if(ev.target===frame)frame.close()})
+ frame.onclose=()=>frame.remove()
+ document.body.append(frame)
+ frame.showModal()
+}
 const actions={
+ inspectArt,
  close:dismiss,confirm:()=>{dismiss();confirmAction()},home:()=>go(state.prefs.daily?'today':'wishes'),nav:go,
  archive:()=>{archiveTab='all';focusDate='';go('archive')},bookmarkPage:()=>{archiveTab='saved';go('archive')},
  try:()=>compose(ideaOrStep(state.day.current)),own:()=>compose(),bookmark,swap,reason,

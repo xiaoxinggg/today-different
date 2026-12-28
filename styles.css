@@ -201,3 +201,35 @@ input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-
 .dateStrip{display:flex;overflow:auto;gap:9px;padding:5px 3px;scrollbar-width:thin}.dateStrip button{border-radius:15px;min-width:57px;flex-shrink:0;padding:8px;font-size:.83rem}.dateStrip b{display:block;font-size:1.05rem}
 @media(max-width:760px){.hero .copy{padding-top:8px}.tag{transform:translateY(3px)}}
 @media(min-width:941px) and (max-height:800px){.bar{height:72px}.dateRow{margin:18px 2px 14px}.tile{min-height:106px;padding-block:12px}.hero{min-height:410px}.copy{padding-block:32px}.shortcuts{margin-top:20px}footer{margin-top:28px}}
+/* One painting per suggestion. Keep the whole frame on small screens. */
+.illustrated{cursor:zoom-in;outline-offset:-5px}
+.illustrated:active{transform:none}
+.illustrated.scene{display:block;width:100%;z-index:0}
+.hero:has(.illustrated) .copy{position:relative;z-index:1}
+.favorite{z-index:2}
+.hero .tag{pointer-events:none}
+.panorama{background:#fff4d9}
+.panorama .scene{inset:0 0 0 auto;width:60%;background-size:cover;background-position:50% 50%;mask-image:linear-gradient(90deg,transparent 0%,#000 28%)}
+.artBanner{width:100%;aspect-ratio:2/1;display:block;border-radius:16px;background:var(--art) center/cover no-repeat;margin:14px 0}
+.artBanner.oldArt{background-position:98% 50%;background-size:166% auto}
+.thumb[src*="scene"]{object-position:center}
+dialog.artFrame{max-width:none;width:min(720px,94vw);max-height:90dvh;position:fixed;margin:auto;overflow:auto;padding:0;border-radius:22px;background:#fff9ec}
+.artFrame::backdrop{background:rgba(40,29,20,.76);backdrop-filter:blur(7px)}
+.artFrame .round{position:absolute;top:12px;right:12px;background:#fffdf6ed}
+.fullArt img{width:100%;display:block}
+.fullArt.original img{object-fit:contain;object-position:right}
+.artText{padding:22px 6% 26px;text-align:center}
+.artText small{color:var(--brown);letter-spacing:.12em}
+.artText h2{margin:6px auto 9px}
+.artText p{font-size:1rem;color:#675448}
+@media(max-width:760px){
+ .panorama .scene{inset:auto;width:100%;background-size:cover;aspect-ratio:1.97;mask-image:linear-gradient(0deg,transparent,#000 12%)}
+ .panorama .favorite{box-shadow:0 1px 6px #3b2e2020}
+ .panorama .tag{background:#fff8e4f2;box-shadow:0 1px 6px #3b2e2012}
+ .artFrame .round{top:8px;right:8px;width:36px;height:36px;min-height:36px}
+ .artText{padding:20px}
+}
+@media(min-width:761px){
+ .panorama .description{max-width:92%}
+ .artFrame .fullArt.original img{object-position:center}
+}

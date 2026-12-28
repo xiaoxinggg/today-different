@@ -14,7 +14,7 @@ function settings(){
  <h3>我的数据</h3><p class="muted">数据仅保存在这个浏览器里。更换设备、清除浏览器数据或切换版本之前，请导出备份。文件含私人内容，请妥善保管。</p>
  ${row('backup','导出完整备份','Download')+row('restore','导入备份','Upload')}<input id="restoreFile" type="file" accept="application/json,.json" hidden>
  ${installEvent?row('install','安装应用','ArrowDownToLine'):''}
- <p class="muted">今天有点不同 · 1.0</p>`)
+ <p class="muted">今天有点不同 · 1.1</p>`)
  $('restoreFile').onchange=restoreBackup
 }
 function prefs(){
@@ -107,7 +107,7 @@ function validate(data){
  const key=x=>str(x)&&/^[a-zA-Z0-9-]{0,64}$/.test(x)
  const date=s=>str(s)&&/^\d{4}-\d\d-\d\d$/.test(s)&&dayStr(dateOf(s))===s
  const p=data.prefs,d=data.day
- const art=x=>['window','tea','walk','meadow'].includes(x)
+ const art=x=>['window','tea','walk','meadow'].includes(x)||isScene(x)
  if(data.v!==1||!date(d.key)||!key(d.current)||!key(d.done||'')||!(p.daily||p.wish)||!Array.isArray(data.history)||!data.history.every(x=>date(x.date)&&findIdea(x.id)))return false
  if(![p.skip,p.quiet,p.banned,p.senses,d.avoid,d.seen,data.bookmarks].every(x=>Array.isArray(x)&&x.every(str))||!d.filter||!str(d.filter.place)||!str(d.filter.pair))return false
  if(!p.quiet.concat(p.banned).every(cat=>groups.some(g=>g[0]===cat))||!data.bookmarks.concat(p.skip).every(k=>findIdea(k)))return false

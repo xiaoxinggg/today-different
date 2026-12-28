@@ -1,6 +1,6 @@
 let archiveTab='all',month='',focusDate='',draft,rec,stream,timer,posterEntries=[],busy=false
 const recordBy=k=>state.entries.find(r=>r.id===k)
-const recordImage=r=>r.photo||mediaPath(r.art)
+const recordImage=r=>r.photo||mediaPath(recordArt(r))
 const picture=file=>file&&typeof file==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(file)
 function media(r){
  return `${r.photo?`<img class="photo" src="${e(r.photo)}" alt="这条回忆的照片">`:''}${r.audio?`<audio controls preload="metadata" src="${e(r.audio)}"></audio>`:''}`
@@ -100,7 +100,7 @@ function viewRecord(key){
  if(!r)return
  const w=getWish(r.wish)
  modal(r.title,`<p class="muted">${dateLabel(r.date)} · ${e(w?.name||r.cat)}</p>
- ${!r.photo?`<img class="banner" src="${mediaPath(r.art)}" alt="">`:''}
+ ${findIdea(r.idea)?artButton(findIdea(r.idea),'artBanner '+(isScene(recordArt(r))?'':'oldArt')):!r.photo?`<img class="banner" src="${mediaPath(r.art)}" alt="">`:''}
  <p class="prose">${e(r.note)}</p>${media(r)}
  <div class="actions">${round('deleteRecord','删除回忆','Trash2',key)+btn('editRecord','编辑','soft','Pencil',key)+btn('onePoster','做成卡片','primary','Share2',key)}</div>`)
 }
@@ -163,13 +163,15 @@ async function drawCard(){
  ctx.fillText(rows.length===1?'今天有点不同':'这个月我想记住的事',60,96)
  for(const [i,r] of rows.entries()){
   const y=148+i*210
-  const hasPhoto=photo&&r.photo
+  const art=findIdea(r.idea)?.art
+  const source=(photo&&r.photo)||(art&&mediaPath(art))
+  const hasPhoto=source&&(location.protocol!=='file:'||source.startsWith('data:'))
   ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(45,y,810,188,20);ctx.fill()
   if(hasPhoto){
-   const im=new Image();im.src=r.photo;await im.decode()
+   const im=new Image();im.src=source;await im.decode().catch(()=>{})
    if(cardVersion!==n)return
    const s=Math.min(im.width,im.height)
-   ctx.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,677,y+15,158,158)
+   if(s)ctx.drawImage(im,(im.width-s)*(source!==r.photo&&art==='meadow'?.88:.5),(im.height-s)/2,s,s,677,y+15,158,158)
   }
   const width=hasPhoto?578:748
   ctx.fillStyle='#b04d20';ctx.font='bold 29px sans-serif'

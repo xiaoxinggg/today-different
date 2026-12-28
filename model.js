@@ -15,6 +15,9 @@ const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceA
 const unique=a=>[...new Set(a)]
 const mediaPath=name=>'assets/'+name+'.webp'
 const findIdea=key=>ideas.find(i=>i.id===key)
+// Resolve historical and imported records through the stable idea ID.
+const recordArt=r=>findIdea(r.idea)?.art||r.art
+const isScene=key=>/^scene(?:[1-9]|[1-9]\d|1[01]\d)$/.test(key)
 const getWish=key=>state.wishes.find(w=>w.id===key)
 const ideaOrStep=key=>{
  let w=state.wishes.find(w=>w.steps.some(s=>s.id===key))
@@ -86,7 +89,7 @@ function pick(exclude=''){
  let seed=Number(d.key.replaceAll('-',''))+d.seen.length*713
  const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
  const score=x=>(d.seen.includes(x.id)?-500:0)+(old.has(x.id)?-100:0)
-  +(recent.has(x.cat)?-10:0)+(x.art===previous?.art?-6:0)+(state.prefs.quiet.includes(x.cat)?-30:0)
+  +(recent.has(x.cat)?-10:0)+(x.series===previous?.series?-6:0)+(state.prefs.quiet.includes(x.cat)?-30:0)
   +(d.filter.place&&x.place!=='*'?16:0)+(x.pair?25:0)+random()*4
  const chosen=!state.history.length&&!state.entries.length&&pool.includes(ideas[0])&&!d.filter.place&&!d.filter.pair?ideas[0]:pool.map(x=>[score(x),x]).sort((a,b)=>b[0]-a[0])[0][1]
  setIdea(chosen.id)

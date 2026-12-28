@@ -139,5 +139,6 @@ const groups = [
 ]
 const ideas=groups.flatMap(([cat,art,lines],i)=>lines.trim().split('\n').map((row,j)=>{
  const [place,minutes,pair,sense,title,desc]=row.split(' ')
- return {id:'i'+(i*15+j),cat,art,place,min:+minutes,pair:+pair,sense,title,desc}
+ const index=i*15+j
+ return {id:'i'+index,cat,series:art,art:index?'scene'+index:'meadow',place,min:+minutes,pair:+pair,sense,title,desc}
 }))
